@@ -9,7 +9,8 @@
  ╚═════╝  ╚═════╝    ╚═╝   ╚═╝      ╚═════╝ ╚══════╝   ╚═╝   
 ```
 
-**A continuously-running phishing-kit intelligence pipeline.**  
+**A self-hosted phishing-kit intelligence pipeline for defensive security research.**
+
 Hunt the kit. Dissect the code. Map the actor. File the takedown.
 
 <br/>
@@ -18,14 +19,14 @@ Hunt the kit. Dissect the code. Map the actor. File the takedown.
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.139-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?style=flat-square&logo=postgresql&logoColor=white)](https://postgresql.org)
 [![License](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-322%20passing-22c55e?style=flat-square&logo=pytest&logoColor=white)](tests/)
+[![Test suite](https://img.shields.io/badge/Tests-unit%20%26%20regression-blue?style=flat-square&logo=pytest&logoColor=white)](tests/)
 [![Ethical](https://img.shields.io/badge/Passive%20Research%20Only-Ethical%20%26%20Legal-00ff88?style=flat-square)](docs/SCOPE_AND_ETHICS.md)
 [![Report DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21826361.svg)](https://doi.org/10.5281/zenodo.21826361)
 [![Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21826597.svg)](https://doi.org/10.5281/zenodo.21826597)
 
 <br/>
 
-[Live Dashboard](https://outpost.heapleap.tech) · [API Reference](https://outpost.heapleap.tech/docs) · [Ethics Policy](docs/SCOPE_AND_ETHICS.md) · [Research](#research)
+[Latest release](https://github.com/faseehfawaz/outpost/releases/tag/v1.0.0) · [Technical report and reproduction materials](https://doi.org/10.5281/zenodo.21826361) · [Ethics Policy](docs/SCOPE_AND_ETHICS.md) · [Research](#research)
 
 </div>
 
@@ -35,7 +36,7 @@ Hunt the kit. Dissect the code. Map the actor. File the takedown.
 
 Most threat-intel tooling stops at the URL. Outpost goes further.
 
-It watches public phishing feeds around the clock, and when a site scores as a confirmed phish, it checks whether the attacker made a common mistake — leaving their source archive exposed in an open directory. If they did, it grabs the zip, seals it in a no-network sandbox, and statically reads every PHP file to find exactly where stolen credentials get sent: a Telegram bot, a Discord or Slack webhook, a personal email address.
+When deployed, it watches public phishing feeds, and when a site scores as a confirmed phish, it checks whether the attacker made a common mistake — leaving their source archive exposed in an open directory. If they did, it grabs the zip, seals it in a no-network sandbox, and statically reads every PHP file to find exactly where stolen credentials get sent: a Telegram bot, a Discord or Slack webhook, a personal email address.
 
 Those exfil channels are then hashed, clustered against every other kit we have ever seen, and linked to a threat actor profile. A redacted IOC feed goes public. Abuse reports go to the host, the registrar, and the relevant platform. The attacker's infrastructure gets smaller.
 
@@ -105,7 +106,7 @@ Each subsystem is independently runnable and has its own test coverage. They sha
 ### Setup
 
 ```bash
-git clone https://github.com/yourusername/outpost.git
+git clone https://github.com/faseehfawaz/outpost.git
 cd outpost
 
 # Create the virtual environment
@@ -190,7 +191,7 @@ outpost/
 ├── analyzer_container/  # Hardened Docker sandbox for kit analysis
 ├── frontend/            # Static dashboard (HTML / CSS / JS)
 ├── db/migrations/       # SQL schema (14 tables)
-├── tests/               # 107 tests, 0 network calls
+├── tests/               # Unit and regression coverage
 ├── ops/                 # Prometheus scrape config
 ├── terraform/           # OCI + Cloudflare infrastructure as code
 ├── .github/workflows/   # CI (lint + test) and CD (build + deploy)
@@ -206,12 +207,13 @@ outpost/
 pytest tests/ -v
 ```
 
+On macOS, set `PKINTEL_RENDER_TMPFS_DIR` to a writable temporary directory before running the suite, because the Linux default `/dev/shm` is unavailable. For example, `export PKINTEL_RENDER_TMPFS_DIR="$(mktemp -d)"`.
+
 ```
 322 passed
 ```
 
-237 test functions across 23 files. Zero make network calls — all external
-dependencies are mocked. Notable suites:
+The 322 passing result was reproduced on macOS with Python 3.12 on 21 December 2026. The unit suite mocks external dependencies and does not require the former hosted service. Notable suites:
 
 - `tests/test_regressions.py` — 16 tests pinning specific defects that shipped, including three that assert **wall-clock complexity** (a doubled input must not more than 2.5× the time), so an algorithmic-complexity regression fails CI.
 - `tests/test_schema_consistency.py` — parses every SQL literal in the source and validates it against the migrations, with no database.
@@ -223,33 +225,22 @@ dependencies are mocked. Notable suites:
 This system is also the subject of a security research report:
 
 **The Analyser Is the Target: Adversarial Inputs Against Phishing-Kit Analysis Pipelines.**
-*Technical report, 2026. Under submission to IEEE SPW 2027.*
-DOI: *[Zenodo — pending upload]*
+*Public technical report, August 2026 (not peer reviewed).*
+[Report DOI: 10.5281/zenodo.21826361](https://doi.org/10.5281/zenodo.21826361) · [Archived software version 1.0.0](https://doi.org/10.5281/zenodo.21826598)
 
 A phishing-kit analyser parses input the adversary wrote, by construction. The report presents four remotely-triggerable availability defects found and fixed in this codebase — exponential and quadratic regex backtracking, an unenforceable timeout, and unbounded decompression — and argues that a documented security guarantee not asserted by a test is a guarantee you do not have.
 
-Every measurement is reproducible:
+The report documents a historical deployment that ingested more than 50,000 candidate URLs and describes the measured effect of the analyzer hardening. The research is a single-system case study.
 
-```bash
-python3 paper/reproduce.py            # regenerates every table, no network, no deps
-```
-
-See [`paper/`](paper/) for the report, the reproduction script, and the coordinated-disclosure kit.
+The [Zenodo report record](https://zenodo.org/records/21826361) contains the self-contained reproduction script and the report. The [repository paper directory](paper/) contains the report and recorded measurement results. See also the [coordinated disclosure log](SECURITY_DISCLOSURES.md) and the [August 2026 audit and fixes](OUTPOST_FIXES_APPLIED_2026-08-04.md).
 
 ---
 
 ## Deployment
 
-Deployed at **`outpost.heapleap.tech`** (and hosted on [Render](https://outpost-27sb.onrender.com)) using:
+**Deployment status (December 2026):** The formerly hosted dashboard and public API are offline. Automatic deployment to the retired host has been disabled. Outpost remains available as self-hosted source code and as an archived release. The historical operational figures in the research report refer to the original deployment.
 
-| Layer | Service | Cost |
-|-------|---------|------|
-| Frontend & API | [Render](https://render.com) (Web Service) | Free |
-| Database | [Neon](https://neon.tech) (Serverless PostgreSQL) | Free |
-| Pipeline Workers | [GitHub Actions](https://github.com) (Scheduled Cron Runner) | Free |
-| Kit Storage | [Supabase Storage](https://supabase.com) (S3-compatible bucket) | Free |
-
-See the deployment guide in [`docs/DEPLOY.md`](docs/DEPLOY.md) for architectural details.
+For local deployment instructions, see [Quick Start](#quick-start) and the [deployment guide](docs/DEPLOY.md). The API documentation is available locally at `/docs` when the API is running.
 
 ---
 

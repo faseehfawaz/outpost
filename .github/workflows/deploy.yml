@@ -1,8 +1,6 @@
 name: Deploy to EliteDesk (Outpost)
 
 on:
-  push:
-    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -25,7 +23,7 @@ jobs:
             mkdir -p /tmp/outpost_deploy
             
             # Copy changes and update permissions
-            echo root123 | sudo -S bash -c "
+            sudo -n bash -c "
               cd /opt/heapleap && git pull origin main || true
               chown -R outpost:outpost /opt/heapleap
               systemctl restart outpost-api outpost@ingest outpost@triage outpost@kithunt outpost@takedown

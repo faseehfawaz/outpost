@@ -9,9 +9,9 @@ authors:
     affiliation: "Independent Researcher"
     orcid: "https://orcid.org/0009-0000-4874-6459"
 repository-code: "https://github.com/faseehfawaz/outpost"
-url: "https://outpost.heapleap.tech"
+url: "https://github.com/faseehfawaz/outpost"
 abstract: >-
-  A continuously-running phishing-kit intelligence pipeline. Ingests candidate
+  A self-hosted phishing-kit intelligence pipeline. Ingests candidate
   URLs from public feeds and Certificate Transparency logs, triages them for
   brand impersonation with static and headless-browser signals, opportunistically
   collects exposed kit archives, statically dissects them inside a hardened
@@ -30,7 +30,7 @@ keywords:
 license: MIT
 version: "1.0.0"                                     # <- set at release
 date-released: "2026-08-06"
-doi: "10.5281/zenodo.21826597"                        # <- fill in after Zenodo mints it
+doi: "10.5281/zenodo.21826598"                        # <- fill in after Zenodo mints it
 
 references:
   - type: report
