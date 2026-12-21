@@ -25,6 +25,7 @@ import logging
 import re
 import time
 import zlib
+from collections.abc import Callable
 from urllib.parse import unquote_to_bytes
 
 log = logging.getLogger(__name__)
@@ -54,7 +55,7 @@ _EXECUTORS = {
 }
 
 # Decoders we can reproduce as pure byte transforms.
-_DECODERS: dict[str, callable] = {}
+_DECODERS: dict[str, Callable[[bytes], bytes]] = {}
 
 
 def _dec(name: str):

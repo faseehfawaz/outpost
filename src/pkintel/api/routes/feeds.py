@@ -30,14 +30,19 @@ async def get_stats() -> dict[str, int]:
     """
     Get pipeline statistics.
     """
-    stats = {}
-    stats["total_urls"] = fetch_one("SELECT count(*) as c FROM urls")["c"]
-    stats["phish_count"] = fetch_one("SELECT count(*) as c FROM urls WHERE is_phish = true")["c"]
-    stats["kits_collected"] = fetch_one("SELECT count(*) as c FROM kits")["c"]
-    stats["actors_identified"] = fetch_one("SELECT count(*) as c FROM actors")["c"]
-    stats["takedowns_sent"] = fetch_one(
-        "SELECT count(*) as c FROM takedowns WHERE status = 'sent'"
-    )["c"]
+    queries = {
+        "total_urls": "SELECT count(*) as c FROM urls",
+        "phish_count": "SELECT count(*) as c FROM urls WHERE is_phish = true",
+        "kits_collected": "SELECT count(*) as c FROM kits",
+        "actors_identified": "SELECT count(*) as c FROM actors",
+        "takedowns_sent": "SELECT count(*) as c FROM takedowns WHERE status = 'sent'",
+    }
+    stats: dict[str, int] = {}
+    for name, query in queries.items():
+        row = fetch_one(query)
+        if row is None:
+            raise RuntimeError(f"Missing count for {name}")
+        stats[name] = row["c"]
     return stats
 
 

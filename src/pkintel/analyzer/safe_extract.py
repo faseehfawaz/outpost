@@ -205,11 +205,11 @@ def extract_archive(
                 if _escapes(dest, _normalize(member.name)):
                     raise UnsafeArchiveError(f"member escapes destination: {member.name!r}")
                 target.parent.mkdir(parents=True, exist_ok=True)
-                src = tf.extractfile(member)
-                if src is None:
+                tar_src = tf.extractfile(member)
+                if tar_src is None:
                     continue
-                with src, open(target, "wb") as dst:
-                    budget -= _copy_capped(src, dst, budget)
+                with tar_src, open(target, "wb") as dst:
+                    budget -= _copy_capped(tar_src, dst, budget)
                 extracted.append(target)
 
     return extracted

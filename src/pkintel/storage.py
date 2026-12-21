@@ -45,6 +45,7 @@ class Storage:
     def put(self, sha256: str, data: bytes) -> str:
         key = self.key_for(sha256)
         if self._use_r2:
+            assert self._client is not None
             self._client.put_object(
                 Bucket=settings.r2_bucket,
                 Key=key,
@@ -84,6 +85,7 @@ class Storage:
 
     def get(self, key: str) -> bytes:
         if self._use_r2:
+            assert self._client is not None
             resp = self._client.get_object(Bucket=settings.r2_bucket, Key=key)
             return resp["Body"].read()
         return self._resolve_local_file(key).read_bytes()

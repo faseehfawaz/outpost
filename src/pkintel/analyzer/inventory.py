@@ -34,9 +34,6 @@ def process_inventory(files: list[Path], base_dir: Path) -> tuple[list[Inventory
     author_strings = set()
     file_sha_set = set()
 
-    # For anti-bot detection
-    bot_ips = []
-
     # For kit fingerprint
     all_normalized = []
 

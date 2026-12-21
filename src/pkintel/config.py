@@ -35,7 +35,7 @@ class Settings(BaseSettings):
 
     # ---- database ---------------------------------------------------------
     db_url: PostgresDsn = Field(
-        default="postgresql://pkintel:pkintel@localhost:5432/pkintel",
+        default=PostgresDsn("postgresql://pkintel:pkintel@localhost:5432/pkintel"),
         description="Postgres DSN. Neon/Supabase free tier in prod.",
     )
     db_pool_min: int = Field(default=1)

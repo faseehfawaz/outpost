@@ -184,7 +184,7 @@ def _process_one(
         favicon_brand = KNOWN_FAVICON_HASHES.get(favicon_hash)
         logo_hash = logo_phash(fetched.favicon_bytes)
 
-    brand_is_priority = bool(brand) and brand.strip().lower() in priority_lower
+    brand_is_priority = brand.strip().lower() in priority_lower if brand else False
 
     result = score(
         is_live=True,
@@ -214,7 +214,7 @@ def _process_one(
 
     # --- local LLM tie-breaker gate (Ollama) -------------------------------
     if settings.llm_enabled and settings.llm_band_low <= result.score <= settings.llm_band_high:
-        llm_res = evaluate_borderline_url(page_url, html, result.score)
+        llm_res = evaluate_borderline_url(page_url, html or "", result.score)
         outcome.llm_verdict = llm_res
         if llm_res.get("is_phishing") and llm_res.get("confidence", 0.0) >= 0.7:
             new_score = max(result.score, settings.triage_phish_threshold + 5)
@@ -300,6 +300,7 @@ def run_once(worker_id: str = "triage-1", limit: int = 500, workers: int | None 
                 )
                 continue
 
+            assert outcome is not None
             result = outcome.result
 
             # A verdict the static path would have missed entirely.

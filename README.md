@@ -244,6 +244,12 @@ For local deployment instructions, see [Quick Start](#quick-start) and the [depl
 
 ---
 
+## Contributing
+
+See the [contribution guide](CONTRIBUTING.md) for local development and test instructions, and the [security policy](SECURITY.md) for confidential vulnerability reports.
+
+---
+
 ## Ethics & Legal
 
 This is a **passive research tool**. Five hard rules are enforced in code, not just policy:

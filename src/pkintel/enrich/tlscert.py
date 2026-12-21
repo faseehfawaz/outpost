@@ -149,7 +149,7 @@ def fetch_cert(
             # without it we would fingerprint the default vhost instead.
             with ctx.wrap_socket(sock, server_hostname=hostname) as tls:
                 der = tls.getpeercert(binary_form=True)
-                parsed = tls.getpeercert()
+                parsed = dict(tls.getpeercert() or {})
 
         if not der:
             info.error = "no_certificate"
@@ -159,10 +159,14 @@ def fetch_cert(
         # is what makes "same cert" comparable across hosts.
         info.sha256 = hashlib.sha256(der).hexdigest()
         info.names = extract_names(parsed)
-        info.issuer = format_dn((parsed or {}).get("issuer"))
-        info.subject = format_dn((parsed or {}).get("subject"))
-        info.not_before = parse_cert_datetime((parsed or {}).get("notBefore"))
-        info.not_after = parse_cert_datetime((parsed or {}).get("notAfter"))
+        issuer = parsed.get("issuer")
+        subject = parsed.get("subject")
+        not_before = parsed.get("notBefore")
+        not_after = parsed.get("notAfter")
+        info.issuer = format_dn(issuer if isinstance(issuer, tuple) else None)
+        info.subject = format_dn(subject if isinstance(subject, tuple) else None)
+        info.not_before = parse_cert_datetime(not_before if isinstance(not_before, str) else None)
+        info.not_after = parse_cert_datetime(not_after if isinstance(not_after, str) else None)
 
     except TimeoutError:  # socket.timeout is an alias for this since 3.10
         info.error = "timeout"

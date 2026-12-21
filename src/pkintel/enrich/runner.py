@@ -196,7 +196,10 @@ def _discover_from_sans(results: list[_Enriched]) -> int:
                 "ON CONFLICT (name) DO UPDATE SET kind = EXCLUDED.kind RETURNING id",
                 ("cert_san_pivot", "ct"),
             )
-            source_id = cur.fetchone()["id"]
+            source = cur.fetchone()
+            if source is None:
+                raise RuntimeError("Missing source ID after upsert")
+            source_id = source["id"]
     except Exception as exc:  # noqa: BLE001
         log.warning("enrich_source_upsert_failed", error=str(exc))
         return 0
@@ -263,6 +266,7 @@ def run_once(worker_id: str = "enrich-1", limit: int = 200, workers: int | None 
             err_params.append((str(exc)[:500], row["id"]))
             continue
 
+        assert res is not None
         results.append(res)
         dns, asn, cert = res.dns, res.asn, res.cert
 

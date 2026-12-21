@@ -26,10 +26,10 @@ from pkintel.logging import get_logger
 
 log = get_logger(__name__)
 
-_pool: ConnectionPool | None = None
+_pool: ConnectionPool[psycopg.Connection[dict[str, Any]]] | None = None
 
 
-def get_pool() -> ConnectionPool:
+def get_pool() -> ConnectionPool[psycopg.Connection[dict[str, Any]]]:
     global _pool
     if _pool is None:
         _pool = ConnectionPool(
@@ -61,7 +61,7 @@ def close_pool() -> None:
 
 
 @contextlib.contextmanager
-def connection() -> Iterator[psycopg.Connection]:
+def connection() -> Iterator[psycopg.Connection[dict[str, Any]]]:
     """Yield a pooled connection; commit on success, rollback on error."""
     pool = get_pool()
     with pool.connection() as conn:

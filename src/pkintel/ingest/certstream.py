@@ -110,7 +110,10 @@ class CertstreamIngestor:
         if self._source_id is None:
             with connection() as conn, conn.cursor() as cur:
                 cur.execute(_UPSERT_SOURCE_SQL, (SOURCE_NAME, "ct"))
-                self._source_id = cur.fetchone()["id"]
+                source = cur.fetchone()
+                if source is None:
+                    raise RuntimeError("Missing source ID after upsert")
+                self._source_id = source["id"]
         return self._source_id
 
     def _dedupe(self, host: str) -> bool:
@@ -153,7 +156,7 @@ class CertstreamIngestor:
         return len(rows)
 
     # -- stream handling ---------------------------------------------------
-    def handle_message(self, raw: str) -> int:
+    def handle_message(self, raw: str | bytes) -> int:
         """Process one raw websocket frame. Returns matches persisted."""
         try:
             message = json.loads(raw)
