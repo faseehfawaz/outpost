@@ -266,6 +266,12 @@ Read the full policy: [`docs/SCOPE_AND_ETHICS.md`](docs/SCOPE_AND_ETHICS.md)
 
 ---
 
+## License
+
+Outpost source code is distributed under the [MIT License](LICENSE). The [scope and ethics policy](docs/SCOPE_AND_ETHICS.md) documents responsible research and handling of intelligence data. Any third-party data used with Outpost remains subject to its applicable rights and terms.
+
+---
+
 ## Tech Stack
 
 | Component | Technology |
